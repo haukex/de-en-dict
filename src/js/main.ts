@@ -2,7 +2,7 @@
  * German-English Dictionary
  * =========================
  *
- * Copyright © 2024 Hauke Dämpfling, haukex@zero-g.net
+ * Copyright © 2024-2025 Hauke Dämpfling, haukex@zero-g.net
  *
  * Source code: https://github.com/haukex/de-en-dict
  *
@@ -32,7 +32,11 @@ import {LRUCache} from './lru'
 
 if (module.hot) module.hot.accept()  // for the parcel development environment
 
+// note these two variables are duplicated in src/workers/sw.ts
 const GIT_COMMIT_RAW = '$Commit$'  // is updated by git filters
+const GIT_COMMIT = GIT_COMMIT_RAW.indexOf(' ')<0 || GIT_COMMIT_RAW.lastIndexOf(' ')<0 || GIT_COMMIT_RAW.lastIndexOf(' ')<=GIT_COMMIT_RAW.indexOf(' ')
+  ? 'unknown' : GIT_COMMIT_RAW.substring(GIT_COMMIT_RAW.indexOf(' ')+1, GIT_COMMIT_RAW.lastIndexOf(' '))
+
 const INIT_TIMEOUT_MS = 2000
 const SEARCH_TIMEOUT_MS = 2000
 const SMALL_CHUNK_SZ = 50
@@ -74,9 +78,12 @@ window.addEventListener('DOMContentLoaded', async () => {
   const rand_entry_link = document.getElementById('rand-entry-link')
   const dict_load_fail = document.getElementById('dict-load-fail')
   const error_log = document.getElementById('error-log')
+  const git_commit = document.getElementById('git-commit')
   assert( result_table && dict_status && dict_upd_status && search_status && no_results
-    && more_buttons && dict_prog_div && dict_progress && search_progress && search_timeout && rand_entry_link && dict_load_fail && error_log )
+    && more_buttons && dict_prog_div && dict_progress && search_progress && search_timeout && rand_entry_link && dict_load_fail
+    && error_log && git_commit )
   const orig_title_text = document.title
+  git_commit.innerText = GIT_COMMIT
 
   const searchForm = new SearchForm()
 
@@ -255,12 +262,22 @@ window.addEventListener('DOMContentLoaded', async () => {
     updateState(MainState.Error)
   }
 
+  let prevSearchTerm :string
   // this is our handler for running the search:
   const doSearch = (rawWhat: string, fromInputNotUrl :boolean) => {
-    console.debug(`doSearch for '${rawWhat}' (fromInputNotUrl=${fromInputNotUrl}, state=${MainState[state]})`)
-    if ( state !== MainState.Ready ) return
+    if ( state !== MainState.Ready ) {
+      console.info(`ignoring doSearch for '${rawWhat}' in state ${MainState[state]}  (fromInputNotUrl=${fromInputNotUrl})`)
+      return
+    }
 
     const what = cleanSearchTerm(rawWhat)
+    console.debug(`doSearch for raw='${rawWhat}' cleaned='${what}' (fromInputNotUrl=${fromInputNotUrl}, state=${MainState[state]})`)
+
+    if ( what === prevSearchTerm ) {
+      console.debug(`ignoring doSearch for '${what}', duplicate search`)
+      return
+    }
+    prevSearchTerm = what
 
     // update page title with search term
     document.title = what.length ? `${orig_title_text}: ${what}` : orig_title_text

@@ -72,12 +72,11 @@ export class SearchForm {
       return false
     })
 
-    /* After the user enters something in the input box and presses Enter, a `change` event
-       will happen when the focus leaves the input box, so we need to prevent that here. */
-    let prevSearchTerm = 'something the user is unlikely to enter ⨕⨴⨵∭𝕱'
+    /* After the user enters something in the input box and presses Enter, an additional
+       `change` event will happen when the focus leaves the input box, but our caller is responsible
+       for filtering that (see #41 for why we don't do it here: searches from the search box intermixed
+       with searches from URL, e.g. via selection popup, were causing some searches to be ignored). */
     const doIt = (src :string) => {
-      if (search_term.value === prevSearchTerm) return
-      prevSearchTerm = search_term.value
       console.debug(`Search from ${src} event for '${search_term.value}'`)
       if (this.doSearch) this.doSearch(search_term.value)
     }
@@ -91,6 +90,7 @@ export class SearchForm {
       else if (event.key=='Enter') {
         event.preventDefault()
         event.stopPropagation()
+        console.debug(`Search from keyboard Enter event for '${search_term.value}'`)
         doIt('keyboard Enter')
       }
     })

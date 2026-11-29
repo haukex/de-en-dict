@@ -2,7 +2,7 @@
  * German-English Dictionary
  * =========================
  *
- * Copyright © 2024 Hauke Dämpfling, haukex@zero-g.net
+ * Copyright © 2024-2025 Hauke Dämpfling, haukex@zero-g.net
  *
  * Source code: https://github.com/haukex/de-en-dict
  *
@@ -61,10 +61,13 @@ class ProgressTransformer extends TransformStream<Uint8Array, Uint8Array> {
 
 /** Decodes a stream of bytes (Response body) first as a gzip stream, then as UTF-8 text. */
 async function gunzipUTF8(stream :ReadableStream<Uint8Array>): Promise<string> {
-  const reader = stream.pipeThrough(new DecompressionStream('gzip')).pipeThrough(new TextDecoderStream('UTF-8')).getReader()
+  /* DecompressionStream's writable accepts BufferSource, which is not assignable to
+   * pipeThrough()'s ReadableWritablePair, so cast it to a plain TransformStream. */
+  const reader = stream.pipeThrough(
+    new DecompressionStream('gzip') as TransformStream<Uint8Array, Uint8Array>).pipeThrough(
+      new TextDecoderStream('UTF-8') as TransformStream<Uint8Array, string>).getReader()
   // join the chunks provided by the reader
   let result = ''
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     const {done, value} = await reader.read()
     if (done) break

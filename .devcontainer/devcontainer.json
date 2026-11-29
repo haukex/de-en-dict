@@ -12,7 +12,8 @@
         // https://github.com/haukex/devcontainer-features/tree/main/src/perl
         "ghcr.io/haukex/devcontainer-features/perl:1": {},
         // https://github.com/devcontainers/features/tree/main/src/node
-        "ghcr.io/devcontainers/features/node:1": {},
+        "ghcr.io/devcontainers/features/node:2": {},
+        // https://github.com/guiyomh/features/tree/main/src/vim
         "ghcr.io/guiyomh/features/vim:0": {}
     },
     "forwardPorts": [ 1234 ],

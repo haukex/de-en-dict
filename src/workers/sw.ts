@@ -2,7 +2,7 @@
  * German-English Dictionary
  * =========================
  *
- * Copyright © 2024 Hauke Dämpfling, haukex@zero-g.net
+ * Copyright © 2024-2025 Hauke Dämpfling, haukex@zero-g.net
  *
  * Source code: https://github.com/haukex/de-en-dict
  *
@@ -28,9 +28,10 @@
 // eslint-disable-next-line no-var
 declare var self: ServiceWorkerGlobalScope
 
+// note these two variables are duplicated in src/js/main.ts
 const GIT_COMMIT_RAW = '$Commit$'  // is updated by git filters
 const GIT_COMMIT = GIT_COMMIT_RAW.indexOf(' ')<0 || GIT_COMMIT_RAW.lastIndexOf(' ')<0 || GIT_COMMIT_RAW.lastIndexOf(' ')<=GIT_COMMIT_RAW.indexOf(' ')
-  ? '?' : GIT_COMMIT_RAW.substring(GIT_COMMIT_RAW.indexOf(' ')+1, GIT_COMMIT_RAW.lastIndexOf(' '))
+  ? 'unknown' : GIT_COMMIT_RAW.substring(GIT_COMMIT_RAW.indexOf(' ')+1, GIT_COMMIT_RAW.lastIndexOf(' '))
 
 // manifest is a list of the static resources that belong to the webapp
 // version is a hash calculated by parcel for the static resources
